@@ -128,12 +128,12 @@ def build_snapshot(
                     "status": "undated" if offers else "empty",
                     "source": "checkjebon",
                     "checkedAt": source_retrieved_at,
-                    "comparisonEligible": False,
+                    "comparisonEligible": any(offer["priceEUR"] is not None for offer in offers),
                     "message": (
-                        "Checkjebon levert geen prijswaarnemingsdatum per product; "
-                        "deze prijzen zijn niet geschikt voor actuele vergelijking."
-                        if offers
-                        else "Er zijn geen producten uit de basislijst beschikbaar in deze feed."
+                        "Checkjebon levert geen individuele prijswaarnemingsdatum; "
+                        "beschikbare prijzen worden wel voor vergelijking gebruikt."
+                        if any(offer["priceEUR"] is not None for offer in offers)
+                        else "Er zijn geen prijzen voor producten uit de basislijst beschikbaar in deze feed."
                     ),
                     "offerCount": len(offers),
                 },

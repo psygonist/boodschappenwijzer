@@ -153,7 +153,9 @@ function requiredPackageCount(quantity, packageAmount) {
 }
 
 function offerCost(product, offer, quantity) {
-  if (offer.priceStatus !== "observed" || !offer.priceObservationDate || typeof offer.priceEUR !== "number" || !Number.isFinite(offer.priceEUR) || offer.priceEUR < 0 || !Number.isFinite(quantity) || quantity <= 0) return null;
+  const hasComparableDate = (offer.priceStatus === "observed" && Boolean(offer.priceObservationDate))
+    || (offer.priceStatus === "undated" && !offer.priceObservationDate);
+  if (!hasComparableDate || typeof offer.priceEUR !== "number" || !Number.isFinite(offer.priceEUR) || offer.priceEUR < 0 || !Number.isFinite(quantity) || quantity <= 0) return null;
   const packageQuantity = parsePackageQuantity(offer.packageSizeText);
   if (!packageQuantity || packageQuantity.unit !== product.baseUnit) return null;
   const packageCount = requiredPackageCount(quantity, packageQuantity.amount);
@@ -262,7 +264,7 @@ function formatCurrency(value) {
 
 function offerStatus(offer) {
   if (offer.priceStatus === "observed" && offer.priceObservationDate) return `prijsdatum ${escapeHtml(offer.priceObservationDate)}`;
-  if (offer.priceStatus === "undated") return "geen prijsdatum · niet vergelijkbaar";
+  if (offer.priceStatus === "undated") return "geen individuele prijswaarnemingsdatum";
   if (offer.priceStatus === "missing") return "geen prijs beschikbaar · niet vergelijkbaar";
   if (!offer.priceObservationDate) return "geen prijsdatum · niet vergelijkbaar";
   return "geen geldige prijs · niet vergelijkbaar";
@@ -272,7 +274,10 @@ function offerLabel(offer, product, item) {
   const cost = offerCost(product, offer, Number(item.quantity));
   const packageSize = offer.packageSizeText ? ` · ${offer.packageSizeText}` : "";
   const brand = offer.brand ? ` · ${offer.brand}` : "";
-  const price = cost ? ` · ${formatCurrency(cost.total)} · ${offer.priceObservationDate}` : ` · ${offerStatus(offer)}`;
+  const priceDate = offer.priceObservationDate
+    ? `prijsdatum ${offer.priceObservationDate}`
+    : "zonder individuele waarnemingsdatum";
+  const price = cost ? ` · ${formatCurrency(cost.total)} · ${priceDate}` : ` · ${offerStatus(offer)}`;
   return `${offer.name}${brand}${packageSize}${price}`;
 }
 
@@ -290,13 +295,13 @@ function renderMatchCard(product, item, retailerId, retailer) {
   } else if (savedOverride) {
     matchMessage = offerCost(product, savedOverride, Number(item.quantity))
       ? "Handmatige match opgeslagen. Deze wordt gebruikt bij de vergelijking."
-      : "Handmatige match opgeslagen, maar deze prijs heeft geen waarnemingsdatum en wordt niet vergeleken.";
+      : "Handmatige match opgeslagen, maar deze heeft geen geldige vergelijkbare prijs.";
   } else if (automatic) {
     matchMessage = "Automatische match voor deze voorkeur en hoeveelheid.";
   } else if (noBrand) {
     matchMessage = "Vul een merk in om een automatische merkmatch te zoeken.";
   } else if (candidates.length) {
-    matchMessage = "Er is geen prijs met waarnemingsdatum; kandidaten zijn niet vergelijkbaar.";
+    matchMessage = "Er is geen geldige vergelijkbare prijs voor deze voorkeur en hoeveelheid.";
   } else {
     matchMessage = "Geen gelijkwaardig product gevonden in deze winkelcatalogus.";
   }
@@ -419,7 +424,7 @@ function renderBasketDetail(entry) {
   if (!entry.product) return "";
   const { item, product, offer, cost } = entry;
   if (!offer) {
-    return `<li class="basket-detail-item"><h4>${escapeHtml(product.name)}</h4><p class="detail-unavailable">Geen vergelijkbare productmatch met een geldige, gedateerde prijs.</p></li>`;
+    return `<li class="basket-detail-item"><h4>${escapeHtml(product.name)}</h4><p class="detail-unavailable">Geen vergelijkbare productmatch met een geldige prijs.</p></li>`;
   }
   const packageInfo = packageCalculation(product, item, offer);
   const packageText = packageInfo
@@ -428,7 +433,10 @@ function renderBasketDetail(entry) {
   const priceText = typeof offer.priceEUR === "number" && Number.isFinite(offer.priceEUR)
     ? formatCurrency(offer.priceEUR)
     : "geen bedrag";
-  return `<li class="basket-detail-item"><h4>${escapeHtml(product.name)}</h4><p><strong>Gekozen match:</strong> ${escapeHtml(offer.name)}${offer.brand ? ` · ${escapeHtml(offer.brand)}` : ""}</p><p>${packageText}.</p>${cost ? `<p class="detail-price">Reguliere prijs: ${priceText} per verpakking · waargenomen op ${escapeHtml(offer.priceObservationDate)}.</p><p class="detail-price">Regulier totaal ${formatCurrency(cost.regularTotal)} · opgenomen totaal ${formatCurrency(cost.total)} (${formatCurrency(cost.unitPrice)} per ${escapeHtml(product.baseUnit)}).</p>` : `<p class="detail-unavailable">Bronprijs: ${priceText} per verpakking · ${escapeHtml(offerStatus(offer))}. Niet opgenomen in de vergelijking.</p>`}${renderPromotionDetail(offer, cost)}</li>`;
+  const observationText = offer.priceObservationDate
+    ? `waargenomen op ${escapeHtml(offer.priceObservationDate)}`
+    : "geen individuele waarnemingsdatum; bronprijs is meegenomen in de vergelijking";
+  return `<li class="basket-detail-item"><h4>${escapeHtml(product.name)}</h4><p><strong>Gekozen match:</strong> ${escapeHtml(offer.name)}${offer.brand ? ` · ${escapeHtml(offer.brand)}` : ""}</p><p>${packageText}.</p>${cost ? `<p class="detail-price">Reguliere prijs: ${priceText} per verpakking · ${observationText}.</p><p class="detail-price">Regulier totaal ${formatCurrency(cost.regularTotal)} · opgenomen totaal ${formatCurrency(cost.total)} (${formatCurrency(cost.unitPrice)} per ${escapeHtml(product.baseUnit)}).</p>` : `<p class="detail-unavailable">Bronprijs: ${priceText} per verpakking · ${escapeHtml(offerStatus(offer))}. Niet opgenomen in de vergelijking.</p>`}${renderPromotionDetail(offer, cost)}</li>`;
 }
 
 function renderRankingCard(retailer, rank, cheapestTotal) {
@@ -456,7 +464,7 @@ function renderRankingCard(retailer, rank, cheapestTotal) {
 
 function renderSharedComparison(comparison) {
   if (!comparison.sharedItems.length) {
-    return `<section class="shared-comparison" aria-labelledby="shared-comparison-title"><h3 id="shared-comparison-title">Vergelijking op gedeelde producten</h3><p class="shared-copy">Geen producten hebben bij alle winkels een geldige, gedateerde prijs. Ongedateerde bronprijzen tellen niet mee.</p></section>`;
+    return `<section class="shared-comparison" aria-labelledby="shared-comparison-title"><h3 id="shared-comparison-title">Vergelijking op gedeelde producten</h3><p class="shared-copy">Geen producten hebben bij alle winkels een geldige vergelijkingsprijs.</p></section>`;
   }
   const headers = comparison.sharedTotals.map((retailer) => `<th scope="col">${escapeHtml(retailer.retailer.name)}</th>`).join("");
   const rows = comparison.sharedItems.map((item) => {
@@ -484,8 +492,8 @@ function renderComparison() {
     ...comparison.incomplete.map((retailer) => renderRankingCard(retailer, null, null)),
   ].join("");
   const notice = hasCompleteBaskets
-    ? "Alleen volledige winkelmandjes met geldige, gedateerde prijzen worden gerangschikt."
-    : "Er is geen volledig winkelmandje met geldige, gedateerde prijzen; daarom wordt geen winnaar aangewezen.";
+    ? "Alleen volledige winkelmandjes met geldige prijzen worden gerangschikt. Checkjebon-prijzen zonder individuele waarnemingsdatum zijn inbegrepen; de dataset wordt niet dagelijks bijgewerkt."
+    : "Er is geen volledig winkelmandje met geldige prijzen; daarom wordt geen winnaar aangewezen.";
   elements.comparisonResults.innerHTML = `<p class="comparison-notice${hasCompleteBaskets ? " is-success" : ""}">${notice}</p><h3 class="ranking-heading">Ranglijst volledige winkelmandjes</h3><ol class="ranking-list">${ranking}</ol>${renderSharedComparison(comparison)}`;
 }
 

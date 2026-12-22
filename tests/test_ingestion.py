@@ -40,7 +40,7 @@ class SnapshotImportTests(unittest.TestCase):
         self.assertEqual(len(catalog), 20)
         self.assertEqual(len({product["id"] for product in catalog}), 20)
 
-    def test_prices_without_observation_dates_are_not_comparison_eligible(self) -> None:
+    def test_prices_without_observation_dates_are_comparison_eligible(self) -> None:
         snapshot = build_snapshot(
             load_fixture(), generated_at=TIMESTAMP, source_retrieved_at=TIMESTAMP
         )
@@ -48,8 +48,9 @@ class SnapshotImportTests(unittest.TestCase):
         ah = snapshot["retailers"]["ah"]
         jumbo = snapshot["retailers"]["jumbo"]
         self.assertEqual(ah["feed"]["status"], "undated")
-        self.assertFalse(ah["feed"]["comparisonEligible"])
+        self.assertTrue(ah["feed"]["comparisonEligible"])
         self.assertEqual(jumbo["feed"]["status"], "undated")
+        self.assertTrue(jumbo["feed"]["comparisonEligible"])
         for retailer in (ah, jumbo):
             for offer in retailer["offers"]:
                 self.assertIsNone(offer["priceObservationDate"])

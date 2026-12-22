@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -273,7 +274,7 @@ class BasketComparisonTests(unittest.TestCase):
         )
         self.assertEqual(comparison.retailers["ah"].total_eur, Decimal("1.80"))
 
-    def test_undated_snapshot_prices_are_never_comparable(self) -> None:
+    def test_undated_checkjebon_prices_are_comparable(self) -> None:
         undated = offer(
             "undated-milk",
             "ah",
@@ -289,12 +290,28 @@ class BasketComparisonTests(unittest.TestCase):
             {"ah": [undated]},
             today=TODAY,
         )
-        self.assertIsNone(comparison.winner)
-        self.assertIsNone(comparison.retailers["ah"].total_eur)
-        self.assertEqual(
-            comparison.retailers["ah"].missing_product_ids,
-            ("milk-semi-skimmed",),
+        self.assertEqual(comparison.winner, "ah")
+        self.assertEqual(comparison.retailers["ah"].total_eur, Decimal("1.00"))
+        self.assertEqual(comparison.retailers["ah"].missing_product_ids, ())
+
+    def test_missing_undated_price_is_not_comparable(self) -> None:
+        missing = replace(
+            offer(
+                "missing-milk",
+                "ah",
+                "AH Halfvolle melk",
+                "1 l",
+                "1.00",
+                price_status="undated",
+                observation_date=None,
+            ),
+            price_eur=None,
+            price_status="missing",
         )
+        cost = calculate_offer_cost(
+            PRODUCTS["milk-semi-skimmed"], missing, Decimal("1"), today=TODAY
+        )
+        self.assertIsNone(cost)
 
     def test_brand_preference_only_uses_the_requested_brand(self) -> None:
         item = ShoppingListItem(

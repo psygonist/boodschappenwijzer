@@ -90,7 +90,11 @@ def calculate_offer_cost(
     today: date,
     has_membership: bool = False,
 ) -> CostBreakdown | None:
-    if offer.price_status != "observed" or offer.observation_date is None or offer.price_eur is None:
+    has_comparable_date = (
+        (offer.price_status == "observed" and offer.observation_date is not None)
+        or (offer.price_status == "undated" and offer.observation_date is None)
+    )
+    if not has_comparable_date or offer.price_eur is None:
         return None
     if offer.price_eur < 0:
         return None
