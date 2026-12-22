@@ -1,0 +1,23 @@
+[
+  {
+    "n": "ah",
+    "d": [
+      {"n": "AH Halfvolle melk", "l": "wi100/melk", "p": 1.39, "s": "1 l"},
+      {"n": "AH Volkorenbrood", "l": "wi101/brood", "p": 2.19, "s": "800 g"},
+      {"n": "AH Bananen", "l": "wi102/ontbrekend", "p": null, "s": "1 stuk"},
+      {"n": "AH Kattenvoer", "l": "wi103/irrelevant", "p": 4.99, "s": "1 kg"}
+    ],
+    "u": "https://www.ah.nl/producten/product/",
+    "c": "AH"
+  },
+  {
+    "n": "jumbo",
+    "d": [
+      {"n": "Jumbo Halfvolle melk", "l": "123/melk", "p": 1.45, "s": "1 L"},
+      {"n": "Jumbo Bananen", "l": "124/ongeldig", "p": -1, "s": "1 kg"},
+      {"n": "Jumbo Kattenvoer", "l": "125/irrelevant", "p": 4.99, "s": "1 kg"}
+    ],
+    "u": "https://www.jumbo.com/producten/",
+    "c": "Jumbo"
+  }
+]

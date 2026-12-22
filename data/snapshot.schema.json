@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Boodschappenwijzer price snapshot",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "source", "catalog", "retailers"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "source": {
+      "type": "object",
+      "required": ["id", "name", "url", "attribution", "retrievedAt"],
+      "properties": {
+        "id": {"const": "checkjebon"},
+        "name": {"const": "Checkjebon"},
+        "url": {"type": "string", "format": "uri"},
+        "rawUrl": {"type": "string", "format": "uri"},
+        "attribution": {"type": "string"},
+        "retrievedAt": {"type": "string", "format": "date-time"},
+        "dataLicenseNote": {"type": "string"}
+      }
+    },
+    "catalog": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "category"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "category": {"type": "string"},
+          "baseUnit": {"enum": ["kg", "l", "stuk"]},
+          "aliases": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "attributes": {"type": "object", "additionalProperties": {"type": "string"}},
+          "strictAttributes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "retailers": {
+      "type": "object",
+      "required": ["ah", "jumbo"],
+      "properties": {
+        "ah": {"$ref": "#/$defs/retailer"},
+        "jumbo": {"$ref": "#/$defs/retailer"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "retailer": {
+      "type": "object",
+      "required": ["id", "name", "feed", "offers"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "feed": {"type": "object"},
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "priceEUR", "priceStatus", "priceObservationDate", "source"],
+            "properties": {
+              "id": {"type": "string"},
+              "retailerProductId": {"type": "string"},
+              "name": {"type": "string"},
+              "packageSizeText": {"type": ["string", "null"]},
+              "priceEUR": {"type": ["number", "null"], "minimum": 0},
+              "priceStatus": {"enum": ["undated", "missing", "observed"]},
+              "priceObservationDate": {"type": ["string", "null"], "format": "date"},
+              "productUrl": {"type": ["string", "null"], "format": "uri"},
+              "source": {"const": "checkjebon"},
+              "sourceRetrievedAt": {"type": "string", "format": "date-time"},
+              "brand": {"type": ["string", "null"]},
+              "attributes": {"type": "object", "additionalProperties": {"type": "string"}},
+              "promotion": {"$ref": "#/$defs/promotion"}
+            }
+          }
+        }
+      }
+    },
+    "promotion": {
+      "type": ["object", "null"],
+      "required": ["pricePerPackageEUR", "validFrom", "validUntil", "terms"],
+      "properties": {
+        "pricePerPackageEUR": {"type": "number", "minimum": 0},
+        "validFrom": {"type": "string", "format": "date"},
+        "validUntil": {"type": "string", "format": "date"},
+        "terms": {"type": "string", "minLength": 1},
+        "minimumPackages": {"type": "integer", "minimum": 1},
+        "memberRequired": {"type": "boolean"}
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f2">
+    <title>Boodschappenwijzer — maak je lijstje</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Boodschappenwijzer startpagina">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>Boodschappenwijzer</span>
+      </a>
+      <span class="header-note">Jouw lijstje, jouw keuzes</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Boodschappen plannen</p>
+        <h1 id="page-title">Wat heb je nodig?</h1>
+        <p class="intro-copy">Stel je lijst samen, kies hoeveelheden en controleer per supermarkt welk product bij jouw keuze past.</p>
+      </section>
+
+      <div id="app-error" class="notice notice-error" role="alert" hidden></div>
+      <div id="storage-notice" class="notice notice-warning" role="status" hidden></div>
+      <p id="loading-status" class="loading-status" role="status">Producten en winkels laden…</p>
+
+      <div id="app-content" class="app-layout" hidden>
+        <section class="panel catalog-panel" aria-labelledby="catalog-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">20 basisproducten</p>
+              <h2 id="catalog-title">Kies producten</h2>
+            </div>
+            <span id="catalog-count" class="count-badge"></span>
+          </div>
+          <label class="search-label" for="product-search">Zoek een product</label>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="product-search" type="search" placeholder="Bijvoorbeeld melk of fruit" autocomplete="off">
+          </div>
+          <div id="catalog-categories" class="category-list"></div>
+        </section>
+
+        <div class="basket-column">
+          <section class="panel list-panel" aria-labelledby="list-title">
+            <div class="panel-heading list-heading">
+              <div>
+                <p class="eyebrow">Jouw selectie</p>
+                <h2 id="list-title">Boodschappenlijst</h2>
+              </div>
+              <span id="list-count" class="count-badge">0</span>
+            </div>
+            <div id="shopping-list" aria-live="polite"></div>
+            <p class="source-note">Brondata: Checkjebon. Prijzen zonder individuele waarnemingsdatum worden niet als actuele vergelijkingsprijzen gebruikt.</p>
+            <p id="snapshot-status" class="snapshot-status" role="status"></p>
+          </section>
+
+          <section class="panel comparison-panel" aria-labelledby="comparison-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">AH en Jumbo</p>
+                <h2 id="comparison-title">Prijsvergelijking</h2>
+              </div>
+            </div>
+            <div id="comparison-results" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="page-footer">
+        <span>Je lijst en matchcorrecties blijven op dit apparaat.</span>
+        <a href="https://checkjebon.nl/" rel="noreferrer">Bron: Checkjebon</a>
+      </footer>
+    </main>
+  </body>
+</html>

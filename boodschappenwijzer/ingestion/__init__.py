@@ -1,0 +1,1 @@
+"""Imports and publishes permitted price data."""

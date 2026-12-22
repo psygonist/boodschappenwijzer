@@ -1,0 +1,22 @@
+[
+  {"id":"milk-semi-skimmed","name":"Halfvolle melk","category":"Zuivel","baseUnit":"l","aliases":["melk"],"attributes":{"milkFat":"semi-skimmed"},"strictAttributes":["milkFat"]},
+  {"id":"wholegrain-bread","name":"Volkorenbrood","category":"Brood en granen","baseUnit":"kg","aliases":["volkorenbrood","volkoren brood"]},
+  {"id":"free-range-eggs","name":"Scharreleieren","category":"Zuivel","baseUnit":"stuk","aliases":["scharreleieren","scharrelei"]},
+  {"id":"young-mature-cheese","name":"Jong belegen kaas","category":"Zuivel","baseUnit":"kg","aliases":["jong belegen kaas","jong belegen"]},
+  {"id":"basmati-rice","name":"Basmatirijst","category":"Brood en granen","baseUnit":"kg","aliases":["basmatirijst","basmati rijst"]},
+  {"id":"wholegrain-pasta","name":"Volkorenpasta","category":"Brood en granen","baseUnit":"kg","aliases":["volkorenpasta","volkoren pasta"]},
+  {"id":"potatoes","name":"Aardappelen","category":"Groente","baseUnit":"kg","aliases":["aardappelen","aardappel"],"attributes":{"storage":"fresh"}},
+  {"id":"yellow-onions","name":"Gele uien","category":"Groente","baseUnit":"kg","aliases":["gele ui","gele uien","ui geel","uien geel"],"attributes":{"onionColor":"yellow"},"strictAttributes":["onionColor"]},
+  {"id":"apples","name":"Appels","category":"Fruit","baseUnit":"kg","aliases":["appel","appels"]},
+  {"id":"bananas","name":"Bananen","category":"Fruit","baseUnit":"kg","aliases":["banaan","bananen"]},
+  {"id":"oranges","name":"Sinaasappels","category":"Fruit","baseUnit":"kg","aliases":["sinaasappel","sinaasappels"]},
+  {"id":"plain-yogurt","name":"Naturel yoghurt","category":"Zuivel","baseUnit":"kg","aliases":["naturel yoghurt","yoghurt naturel"]},
+  {"id":"butter","name":"Roomboter","category":"Zuivel","baseUnit":"kg","aliases":["roomboter"]},
+  {"id":"carrots","name":"Wortelen","category":"Groente","baseUnit":"kg","aliases":["wortel","wortelen"],"attributes":{"storage":"fresh"}},
+  {"id":"tomatoes","name":"Tomaten","category":"Groente","baseUnit":"kg","aliases":["tomaat","tomaten"],"attributes":{"storage":"fresh"}},
+  {"id":"cucumber","name":"Komkommer","category":"Groente","baseUnit":"stuk","aliases":["komkommer","komkommers"],"attributes":{"storage":"fresh"}},
+  {"id":"filter-coffee","name":"Filterkoffie","category":"Dranken","baseUnit":"kg","aliases":["filterkoffie","filter koffie"]},
+  {"id":"wheat-flour","name":"Tarwebloem","category":"Brood en granen","baseUnit":"kg","aliases":["tarwebloem","bloem van tarwe"]},
+  {"id":"olive-oil","name":"Olijfolie","category":"Houdbaar","baseUnit":"l","aliases":["olijfolie","olijf olie"]},
+  {"id":"chicken-fillet","name":"Kipfilet","category":"Vlees en vis","baseUnit":"kg","aliases":["kipfilet","kipfilets"],"attributes":{"storage":"fresh"}}
+]
